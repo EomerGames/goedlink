@@ -138,15 +138,10 @@ Usage of writememory:
 To manually build, ensure you're running a compatible version of golang and run:
 
 ```sh
-go mod tidy
-go build -o goedlink-linux-amd64
-```
-
-On macOS, this likely requires `CGO_ENABLED=1`:
-
-```sh
-go mod tidy
-CGO_ENABLED=1 go build -o goedlink-linux-amd64
+make clean
+make tidy
+make build VERSION=0.1.1
+goedlink version
 ```
 
 ## License
@@ -154,5 +149,6 @@ CGO_ENABLED=1 go build -o goedlink-linux-amd64
 [GNU General Public License, version 2](LICENSE.md)
 
 ## Change Log
-
+- `0.1.1` Fork update
+  - Added `runrom` command.
 - `0.1` initial proof-of-concept

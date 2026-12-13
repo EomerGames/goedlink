@@ -37,14 +37,14 @@ var commands = map[string]func([]string) int{
 */
 type FlagOption string
 const (
-	FlagSource		FlagOption = "source"
-	FlagPath		FlagOption = "path"
-	FlagAddress		FlagOption = "address"
-	FlagLength		FlagOption = "length"
-	FlagDestination FlagOption = "destination"
-	FlagRomPath		FlagOption = "rom"
-	FlagMapPath		FlagOption = "map"
-	FlagTime		FlagOption = "time"
+	FlagSrc		FlagOption = "source"
+	FlagPath	FlagOption = "path"
+	FlagAddr	FlagOption = "address"
+	FlagLen		FlagOption = "length"
+	FlagDst		FlagOption = "destination"
+	FlagRom		FlagOption = "rom"
+	FlagMap		FlagOption = "map"
+	FlagTime	FlagOption = "time"
 )
 
 /*	CommandArgs
@@ -83,22 +83,22 @@ func SetupFlags(name string, args []string, options ...FlagOption) *CommandArgs 
 	result.Device = flagSet.String("d", "/dev/ttyACM0", "Serial device path. Default: /dev/ttyACM0")
 	for _, option := range options {
 		switch option {
-		case FlagSource:
-			result.Source = flagSet.String("source", "", "Path to copy from, prefix with `sd:` for file on the SD card")
+		case FlagSrc:
+			result.Source = flagSet.String(string(FlagSrc), "", "Path to copy from, prefix with `sd:` for file on the SD card")
 		case FlagPath:
-			result.Path = flagSet.String("path", "", "(optional) Read data from a file (otherwise data is read from standard input)")
-		case FlagAddress:
-			result.Address = flagSet.Uint64("address", 0, "(required) Hex address to write to (eg. '0xa000', '40960', etc)")
-		case FlagLength:
-			result.Length = flagSet.Int64("length", 0, "(required) Number of bytes to read (eg. '0x40', '64', etc)")
-		case FlagDestination:
-			result.Destination = flagSet.String("destination", "", "Path to copy to, prefix with `sd:` for destination on the SD card")
-		case FlagRomPath:
-			result.RomPath = flagSet.String("rom", "", "Path to rom on computer")
-		case FlagMapPath:
-			result.MapPath = flagSet.String("map", "", "Path to copy from, prefix with `sd:` for file on the SD card")
+			result.Path = flagSet.String(string(FlagPath), "", "(optional) Read data from a file (otherwise data is read from standard input)")
+		case FlagAddr:
+			result.Address = flagSet.Uint64(string(FlagAddr), 0, "(required) Hex address to write to (eg. '0xa000', '40960', etc)")
+		case FlagLen:
+			result.Length = flagSet.Int64(string(FlagLen), 0, "(required) Number of bytes to read (eg. '0x40', '64', etc)")
+		case FlagDst:
+			result.Destination = flagSet.String(string(FlagDst), "", "Path to copy to, prefix with `sd:` for destination on the SD card")
+		case FlagRom:
+			result.RomPath = flagSet.String(string(FlagRom), "", "Path to rom on computer")
+		case FlagMap:
+			result.MapPath = flagSet.String(string(FlagMap), "", "Path to copy from, prefix with `sd:` for file on the SD card")
 		case FlagTime:
-			result.UserTime = flagSet.String("time", time.Now().Format("2006-01-02 15:04:05"), "(optional) Time (format `YYYY-MM-DD HH:mm:SS`)")
+			result.UserTime = flagSet.String(string(FlagTime), time.Now().Format("2006-01-02 15:04:05"), "(optional) Time (format `YYYY-MM-DD HH:mm:SS`)")
 		}
 	}
 	flagSet.Parse(args)
@@ -134,7 +134,7 @@ func AppMode(args []string) int {
 */
 func Copy(args []string) int {
 
-	fs := SetupFlags("copy", args, FlagSource, FlagDestination)
+	fs := SetupFlags("copy", args, FlagSrc, FlagDst)
 
 
 	if *fs.Device == "" || *fs.Source == "" || *fs.Destination == "" {
@@ -180,7 +180,7 @@ func Info(args []string) int {
 */
 func InitFpga(args []string) int {
 
-	fs := SetupFlags("initfpga", args, FlagPath, FlagLength)
+	fs := SetupFlags("initfpga", args, FlagPath, FlagLen)
 
 	if *fs.Device == "" {
 		fs.Usage()
@@ -250,7 +250,7 @@ func GetRtc(args []string) int {
 */
 func LoadRom(args []string) int {
 
-	fs := SetupFlags("loadrom", args, FlagRomPath, FlagMapPath)
+	fs := SetupFlags("loadrom", args, FlagRom, FlagMap)
 
 	if *fs.Device == "" {
 		fs.Usage()
@@ -302,7 +302,7 @@ func MakeDirectory(args []string) int {
 */
 func ReadMemory(args []string) int {
 
-	fs := SetupFlags("readmemory", args, FlagPath, FlagAddress, FlagLength)
+	fs := SetupFlags("readmemory", args, FlagPath, FlagAddr, FlagLen)
 
 	if *fs.Device == ""|| *fs.Address == 0 || *fs.Length == 0 {
 		fs.Usage()
@@ -383,7 +383,7 @@ func Recovery(args []string) int {
 */
 func RunRom(args []string) int {
 
-	fs := SetupFlags("run", args, FlagRomPath)
+	fs := SetupFlags("run", args, FlagRom)
 
 	if *fs.Device == "" || *fs.RomPath == "" {
 		fs.Usage()
@@ -456,7 +456,7 @@ func GetProgramVersion(args []string) int {
  *	Writes data to the N8's flash. Reads data from file and writes to flash.
 */
 func WriteFlash(args []string) int {
-	fs := SetupFlags("writeflash", args, FlagPath, FlagAddress)
+	fs := SetupFlags("writeflash", args, FlagPath, FlagAddr)
 
 	if *fs.Device == "" || *fs.Path == "" || *fs.Address == 0 {
 		fs.Usage()
@@ -481,7 +481,7 @@ func WriteFlash(args []string) int {
 */
 func WriteMemory(args []string) int {
 
-	fs := SetupFlags("writememory", args, FlagPath, FlagAddress, FlagLength)
+	fs := SetupFlags("writememory", args, FlagPath, FlagAddr, FlagLen)
 
 	if *fs.Device == "" || *fs.Address == 0 || *fs.Length == 0 {
 		fs.Usage()
