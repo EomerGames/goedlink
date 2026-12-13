@@ -97,7 +97,7 @@ Usage of recovery:
   -d string
         serial device path (eg, '/dev/ttyACMO0')
   -h    showrecoverycommand help
-Usage of run:
+Usage of runrom:
   -d string
     	Serial device path. Default: /dev/ttyACM0 (default "/dev/ttyACM0")
   -h	show run command help
