@@ -26,6 +26,7 @@ Available commands:
   goedlink readmemory
   goedlink reboot
   goedlink recovery
+  goedlink runrom
   goedlink servicemode
   goedlink setrtc
   goedlink writeflash
@@ -96,6 +97,12 @@ Usage of recovery:
   -d string
         serial device path (eg, '/dev/ttyACMO0')
   -h    showrecoverycommand help
+Usage of run:
+  -d string
+    	Serial device path. Default: /dev/ttyACM0 (default "/dev/ttyACM0")
+  -h	show run command help
+  -rom string
+    	Path to rom on computer
 Usage of servicemode:
   -d string
         serial device path (eg, '/dev/ttyACMO0')
