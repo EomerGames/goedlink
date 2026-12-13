@@ -383,7 +383,7 @@ func Recovery(args []string) int {
 */
 func RunRom(args []string) int {
 
-	fs := SetupFlags("run", args, FlagRom)
+	fs := SetupFlags("runrom", args, FlagRom)
 
 	if *fs.Device == "" || *fs.RomPath == "" {
 		fs.Usage()
