@@ -1,5 +1,7 @@
 # goedlink—cross-platform EverDrive N8 Pro serial control software
 
+*Fork: This tool was forked from https://github.com/JeffAlyanak/goedlink but is NOT meant to be a replacement, only a personal modification of the source. You should use Jeff's version.
+
 *Note: this tool is in a very early dev state! Core functionality is working, but this has not been widely tested yet.*
 
 The EverDrive N8 Pro comes with a USB port for software development and system updates over serial, but the client provided by krikzz doesn't play nice with Linux. This tool aims to re-implement the functionality in golang so as to be easily ported to a wide variety of operating systems.

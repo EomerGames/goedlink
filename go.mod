@@ -1,4 +1,4 @@
-module forge.rights.ninja/jeff/goedlink
+module github.com/EomerGames/goedlink
 
 go 1.21.6
 

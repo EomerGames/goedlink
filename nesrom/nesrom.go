@@ -24,6 +24,11 @@ const (
 	ROM_TYPE_FDS uint32 = 1
 	ROM_TYPE_OS  uint32 = 2
 
+	// What byte in the rom the actual rom data starts at.
+	DAT_BASE_NES	uint32 = 16
+	DAT_BASE_FDS00	uint32 = 0
+	DAT_BASE_FDS16	uint32 = 16
+
 	MIR_HOR uint8 = 0x48 // 'H'
 	MIR_VER uint8 = 0x56 // 'V'
 	MIR_4SC uint8 = 0x34 // '4'
@@ -32,6 +37,17 @@ const (
 	FDS_DISK_SIZE uint32 = 65500
 
 	MAX_ID_CALC_LEN uint32 = 0x100000
+)
+
+// Constants to reference specific INES bytes
+const (
+	INES_NUM_PRG_BANKS uint8 = 4
+	INES_NUM_CHR_BANKS uint8 = 5
+	INES_FLAGS_6 uint8 = 6
+	INES_FLAGS_7 uint8 = 7
+	INES_PRG_RAM_SIZE uint8 = 8
+	INES_TV_SYSTEM uint8 = 9
+	INES_FLAGS_10 uint8 = 10
 )
 
 type NesRom struct {
@@ -59,16 +75,28 @@ type NesRom struct {
 // 	SrmSize   int
 // }
 
+// Takes in a Rom by path, reads and analyzes it. This seems to be necessary
+// because the N8 Pro can't just receive arbitrary files, it needs to be told
+// about the file it is receiving so it can set aside space on the sd.
 func NewNesRom(path string) (*NesRom, error) {
+
 	if path == "" {
-		return nil, fmt.Errorf("ROM is not specified")
+		return nil, fmt.Errorf("No ROM was specified.")
 	}
 
+	// Read file's contents into a byte slice `rom`, return slice or caught err
 	rom, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 
+	// Prevent panic in copy to n.ines if rom is under 32 bytes.
+	if len(rom) < 32 {
+		return nil, fmt.Errorf("ROM was %d bytes. Too small.", len(rom))
+	}
+
+	// Init ref `n` as NesRom struct. Give 32 element byte slice `ines` and
+	// copy first 32 bytes of rom into byte slice for analysis.
 	n := &NesRom{
 		romPath: path,
 		size:    (uint32)(len(rom)),
@@ -76,6 +104,7 @@ func NewNesRom(path string) (*NesRom, error) {
 	}
 	copy(n.ines, rom[:32])
 
+	// NES and FDS roms need to be handled differently.
 	nes := n.ines[0] == 'N' && n.ines[1] == 'E' && n.ines[2] == 'S'
 	fds00 := n.ines[11] == 'H' && n.ines[12] == 'V' && n.ines[13] == 'C'
 	fds16 := n.ines[11+16] == 'H' && n.ines[12+16] == 'V' && n.ines[13+16] == 'C'
@@ -83,39 +112,48 @@ func NewNesRom(path string) (*NesRom, error) {
 	switch {
 	case nes:
 		n.romType = ROM_TYPE_NES
-		n.datBase = 16
+		// What byte the actual rom data begins at.
+		n.datBase = DAT_BASE_NES
 		n.prgAddr = ADDR_PRG
-		prgSize := uint32(rom[4]) * 1024 * 16
-		chrSize := uint32(rom[5]) * 1024 * 8
+		// Number of banks, each bank being 16kb or 8kb.
+		prgSize := uint32(rom[INES_NUM_PRG_BANKS]) * 16384
+		chrSize := uint32(rom[INES_NUM_CHR_BANKS]) * 8192
 		n.srmSize = 8192
 		if prgSize == 0 {
 			prgSize = 0x400000
 		}
-		n.mapper = (rom[6] >> 4) | (rom[7] & 0xf0)
-		if rom[6]&1 == 0 {
+		n.mapper = (rom[INES_FLAGS_6] >> 4) | (rom[INES_FLAGS_7] & 0xf0)
+		// Nametable mirroring
+		if rom[INES_FLAGS_6]&1 == 0 {
 			n.mirroring = MIR_HOR
 		} else {
 			n.mirroring = MIR_VER
 		}
-		n.batRam = rom[6]&2 != 0
-		if rom[6]&8 != 0 {
+		// Check for battery RAM (usually for saves.)
+		n.batRam = rom[INES_FLAGS_6]&2 != 0
+		// Four-screen mirroring
+		if rom[INES_FLAGS_6]&8 != 0 {
 			n.mirroring = MIR_4SC
 		}
+		// Special mapper, i.e. something for the N8 Pro.
 		if n.mapper == 255 {
 			n.romType = ROM_TYPE_OS
 			n.prgAddr = ADDR_OS_PRG
 			n.chrAddr = ADDR_OS_CHR
 		}
+		// Copy PRG and CHR into `n` rom.
 		n.prg = make([]uint8, prgSize)
 		n.chr = make([]uint8, chrSize)
 		copy(n.prg, rom[n.datBase:n.datBase+prgSize])
 		copy(n.chr, rom[n.datBase+prgSize:n.datBase+prgSize+chrSize])
+
 	case fds00 || fds16:
 		n.romType = ROM_TYPE_FDS
+		// What byte the rom data actually begins at.
 		if fds00 {
-			n.datBase = 0
+			n.datBase = DAT_BASE_FDS00
 		} else {
-			n.datBase = 16
+			n.datBase = DAT_BASE_FDS16
 		}
 		n.prgAddr = ADDR_SRM
 		prgSize := ((uint32)(len(rom)) - n.datBase) / FDS_DISK_SIZE * 0x10000
@@ -137,9 +175,10 @@ func NewNesRom(path string) (*NesRom, error) {
 			copy(n.prg[dst:], rom[src:src+block])
 		}
 	default:
-		return nil, fmt.Errorf("unknown ROM format")
+		return nil, fmt.Errorf("Unknown ROM format.")
 	}
 
+	// Calculate a CRC32 checksum of the ROM's data excluding iNES.
 	crcLen := (uint32)(len(rom)) - n.datBase
 	if crcLen > MAX_ID_CALC_LEN {
 		crcLen = MAX_ID_CALC_LEN

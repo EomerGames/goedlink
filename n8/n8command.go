@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"forge.rights.ninja/jeff/goedlink/nesrom"
+	"github.com/EomerGames/goedlink/nesrom"
 )
 
 const CMD_PREFIX uint8 = 0x2A      // '*'

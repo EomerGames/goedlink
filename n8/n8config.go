@@ -4,7 +4,8 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"forge.rights.ninja/jeff/goedlink/nesrom"
+
+	"github.com/EomerGames/goedlink/nesrom"
 )
 
 const CONFIG_BASE = 32
