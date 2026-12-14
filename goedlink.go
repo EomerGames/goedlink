@@ -393,9 +393,7 @@ func RunRom(args []string) int {
 	N8.InitSerial(*fs.Device, time.Second*2)
 	defer N8.Port.Close()
 
-	N8.SelectGame(*fs.RomPath)
-	N8.Command(n8.CMD_RUN_GAME)
-
+	N8.RunGame(*fs.RomPath)
 	return 0
 }
 

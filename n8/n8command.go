@@ -376,6 +376,16 @@ func (n8 *N8) LoadGame(romPath string, mapPath string) {
 	n8.Command(CMD_RUN_GAME)
 }
 
+
+/*	RunGame
+ *	Runs a rom that already exists on the N8's SD card.
+*/
+func (n8 *N8) RunGame(romPath string) {
+
+	n8.SelectGame(romPath)
+	n8.Command(CMD_RUN_GAME)
+}
+
 //
 // Hardware Functions
 //
